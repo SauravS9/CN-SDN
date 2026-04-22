@@ -1,0 +1,39 @@
+from ryu.base import app_manager
+from ryu.controller.handler import set_ev_cls
+from ryu.topology import event
+from ryu.topology.api import get_switch, get_link
+
+class TopologyDetector(app_manager.RyuApp):
+
+    def __init__(self, *args, **kwargs):
+        super(TopologyDetector, self).__init__(*args, **kwargs)
+
+    @set_ev_cls(event.EventSwitchEnter)
+    def switch_enter(self, ev):
+        print("Switch Entered")
+        self.show_topology()
+
+    @set_ev_cls(event.EventSwitchLeave)
+    def switch_leave(self, ev):
+        print("Switch Left")
+        self.show_topology()
+
+    @set_ev_cls(event.EventLinkAdd)
+    def link_add(self, ev):
+        print("Link Added")
+        self.show_topology()
+
+    @set_ev_cls(event.EventLinkDelete)
+    def link_delete(self, ev):
+        print("Link Removed")
+        self.show_topology()
+
+    def show_topology(self):
+        switch_list = get_switch(self, None)
+        switches = [s.dp.id for s in switch_list]
+
+        link_list = get_link(self, None)
+        links = [(l.src.dpid, l.dst.dpid) for l in link_list]
+
+        print("Current Switches:", switches)
+        print("Current Links:", links)
